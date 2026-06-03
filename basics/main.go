@@ -1,29 +1,27 @@
 package main
 
-import "fmt"
-
-var age int = 18
-
-var nums = []int{10, 20, 39}
+import (
+	"fmt"
+	"sync"
+)
 
 func main() {
+	var balance int
 
-	user := map[string]string{
-		"name": "hashin",
-		"age":  "21",
+	var wg sync.WaitGroup
+	var mu sync.Mutex
+	ch := make(chan string)
+
+	for i := 0; i < 10000; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			mu.Lock()
+			balance += 10
+			mu.Unlock()
+		}()
+
 	}
-	// delete(user, "name")
-
-	fmt.Println(user)
-
-	value, ok := user["name"]
-	if ok {
-		fmt.Println(true, value)
-	} else {
-		fmt.Println("no value")
-	}
-	// for i := 1; i <= 6; i++ {
-	// 	fmt.Println(nums)
-	nums = append(nums, 40)
-	fmt.Println(cap(nums))
+	wg.Wait()
+	fmt.Println(balance)
 }
